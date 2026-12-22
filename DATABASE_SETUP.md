@@ -50,28 +50,21 @@ The earlier CampusLib source used `EnsureCreatedAsync`, which may have created t
 3. For a disposable local evaluation database only, close the app, delete the local `CampusLibDb` database through SQL Server Object Explorer, then run `Update-Database` again.
 4. The current app uses EF Core migrations and repeatable seed data; it no longer calls `EnsureCreated`.
 
-The default connection string points to `(localdb)\MSSQLLocalDB`, database `CampusLibDb`.
+The default connection string points to `(localdb)\\MSSQLLocalDB`, database `CampusLibDb`.
 
 ## 5. Run and verify
 Run the app using HTTPS. On startup it applies migrations and seeds:
 
-- Roles: Student, Librarian
+- Roles: Student, Librarian, Admin
 - Departments: BSSE, BSCS, BSIT, BSAI
 - Computing book categories
 - Real textbook catalogue entries
-- Demo accounts
+- Development-only demo accounts
 
-Check SQL Server Object Explorer > (localdb)\MSSQLLocalDB > Databases > CampusLibDb > Tables.
+Check SQL Server Object Explorer > (localdb)\\MSSQLLocalDB > Databases > CampusLibDb > Tables.
 
-## 6. Demo credentials
-Development-only demo accounts:
-
-| Role | Email | Password |
-|---|---|---|
-| Librarian | librarian@pucit.edu.pk | Campus@2026 |
-| Student | student@pucit.edu.pk | Campus@2026 |
-
-Change or remove these credentials before any public deployment. Never use the demo credentials in production.
+## 6. Demo accounts
+Demo librarian and student accounts are created only when `ASPNETCORE_ENVIRONMENT=Development`. Their passwords are intentionally not published here. For local development, use the configured development account details you control. Never use development demo credentials in Production.
 
 ## 7. Seed data behaviour
 Seeding is idempotent: it checks for existing role, account, department, category and ISBN before inserting. It does not delete books or circulation records. The nine textbook ISBN values are used as catalogue identifiers; confirm local edition metadata with the physical copy before treating the catalogue as an official inventory.
