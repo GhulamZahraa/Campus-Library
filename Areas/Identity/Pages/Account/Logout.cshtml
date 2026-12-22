@@ -1,0 +1,11 @@
+@page
+@model CampusLib.Areas.Identity.Pages.Account.LogoutModel
+@{
+    ViewData["Title"] = "Signed Out";
+}
+
+<div class="card-campus p-5 text-center mx-auto" style="max-width: 480px;">
+    <h2 class="font-display fw-bold text-campus mb-2">You are signed out</h2>
+    <p class="small text-campus-muted mb-4">Thank you for using CampusLib.</p>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-campus">Return to Library Home</a>
+</div>

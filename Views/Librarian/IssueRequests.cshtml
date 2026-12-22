@@ -1,0 +1,64 @@
+@model List<BookRequest>
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Issue Requests";
+}
+
+<h2 class="font-display fw-bold text-campus mb-4">Student Hold Requests</h2>
+
+<div class="card-campus p-4">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr class="small text-campus-muted">
+                    <th>Student</th>
+                    <th>Book</th>
+                    <th>Requested</th>
+                    <th>Status</th>
+                    <th class="text-end">Decision</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var req in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-semibold text-campus">@req.User?.FullName</div>
+                            <div class="small text-campus-muted">@req.User?.Email</div>
+                        </td>
+                        <td>@req.Book?.Title</td>
+                        <td class="font-mono-num small">@req.RequestedAt.ToString("yyyy-MM-dd")</td>
+                        <td>
+                            <span class="status-chip @(req.Status == RequestStatus.Approved ? "status-approved" : req.Status == RequestStatus.Pending ? "status-pending" : "status-rejected")">
+                                @req.Status
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            @if (req.Status == RequestStatus.Pending)
+                            {
+                                <div >
+
+                                
+                                <div class="mb-3">
+
+                               
+                                <form asp-action="ApproveRequest" method="post" class="d-inline">
+                                    <input type="hidden" name="requestId" value="@req.Id" />
+                                    <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                                </form>
+                                 </div>
+                                 <div>
+                                <form asp-action="RejectRequest" method="post" class="d-inline">
+                                    <input type="hidden" name="requestId" value="@req.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-warning">Decline</button>
+                                </form>
+                                </div>
+                                </div>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,47 @@
+@model List<BookRequest>
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "My Requests";
+}
+
+<h2 class="font-display fw-bold text-campus mb-4">My Hold Requests</h2>
+
+<div class="card-campus p-4">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr class="small text-campus-muted">
+                    <th>Book</th>
+                    <th>Requested</th>
+                    <th>Notes</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var req in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold text-campus">@req.Book?.Title</td>
+                        <td class="font-mono-num small">@req.RequestedAt.ToString("yyyy-MM-dd")</td>
+                        <td class="small text-campus-muted">@(req.Notes ?? "—")</td>
+                        <td>
+                            <span class="status-chip @(req.Status == RequestStatus.Approved ? "status-approved" : req.Status == RequestStatus.Pending ? "status-pending" : "status-rejected")">
+                                @req.Status
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            @if (req.Status == RequestStatus.Pending)
+                            {
+                                <form asp-action="CancelRequest" method="post" class="d-inline">
+                                    <input type="hidden" name="requestId" value="@req.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-warning">Cancel</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

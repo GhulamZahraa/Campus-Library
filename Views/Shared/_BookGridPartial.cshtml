@@ -1,0 +1,33 @@
+@model List<Book>
+@if (!Model.Any())
+{
+    <div class="empty-books-state"><span>☁</span><h3>No books on this little shelf yet</h3><p>Try another search or come back soon. There’s always something new to discover.</p></div>
+}
+else
+{
+    <div class="cozy-book-grid">
+        @foreach (var book in Model)
+        {
+            <article class="cozy-book-card" style="background-color:#cdffc0">
+                <a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id" class="cozy-cover-link" aria-label="View @book.Title">
+                    <div class="cozy-book-cover">
+                        @if (!string.IsNullOrEmpty(book.CoverImagePath))
+                        {
+                            <img src="@book.CoverImagePath" alt="@book.Title cover" loading="lazy" />
+                        }
+                        else if (!string.IsNullOrWhiteSpace(book.ISBN))
+                        {
+                            <img src="https://covers.openlibrary.org/b/isbn/@Uri.EscapeDataString(book.ISBN)-M.jpg" alt="Cover of @book.Title" loading="lazy" onerror="this.onerror=null;this.src='/images/books/literature.jpg';" />
+                        }
+                        else
+                        {
+                            <div class="cozy-generated-cover"><span class="cover-shelf-code">@book.ShelfCode</span><span class="cover-title">@book.Title</span><span class="cover-book-mark">✦</span></div>
+                        }
+                        <span class="cover-heart">♡</span>
+                    </div>
+                </a>
+                <div class="cozy-book-meta"><span class="cozy-book-category">@(book.Category?.Name ?? "Campus collection")</span><h3>@book.Title</h3><p>@book.Author</p><div class="cozy-book-card-bottom"><span class="cozy-availability @(book.AvailableCopies > 0 ? "is-available" : "is-unavailable")"><i class="bi bi-circle-fill"></i> @(book.AvailableCopies > 0 ? "Available" : "Currently borrowed")</span><a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id" aria-label="Details for @book.Title"><i class="bi bi-arrow-up-right"></i></a></div></div>
+            </article>
+        }
+    </div>
+}

@@ -1,0 +1,102 @@
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> CampusUserManager
+@{
+    var signedInMember = await CampusUserManager.GetUserAsync(User);
+    var firstName = signedInMember?.FullName?.Split(' ').FirstOrDefault() ?? "Reader";
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var nookImage = "/images/cozy-my-books.png";
+    var nookAlt = "A cozy personal bookshelf illustration";
+    var nookEyebrow = "YOUR CAMPUSLIB NOOK";
+    var nookDescription = "Your own little library space — keep your books, requests and campus reading journey all together.";
+    if (currentController == "Librarian")
+    {
+        nookImage = currentAction == "IssueRequests" ? "/images/cozy-pending.png" : currentAction == "ManageIssues" ? "/images/cozy-loans.png" : "/images/cozy-catalogue.png";
+        nookAlt = "A cozy library circulation illustration";
+        nookEyebrow = "THE LIBRARY TEAM SPACE";
+        nookDescription = "Keep the shelves organised, review student requests and make every library visit smoother.";
+    }
+    else if (currentController == "Admin")
+    {
+        nookImage = "/images/cozy-library-shelf.jpg";
+        nookAlt = "A warm illustrated library shelf";
+        nookEyebrow = "CAMPUSLIB CONTROL CENTRE";
+        nookDescription = "Oversee people, permissions and the collections that keep your campus library moving.";
+    }
+    else if (currentAction == "BrowseBooks")
+    {
+        nookImage = "/images/cozy-catalogue.png"; nookAlt = "Illustrated catalogue cabinet";
+        nookEyebrow = "A WORLD OF BOOKS"; nookDescription = "Browse the collection, discover a useful read and send a hold request when you find your next book.";
+    }
+    else if (currentAction == "MyRequests")
+    {
+        nookImage = "/images/cozy-my-requests.png"; nookAlt = "Illustrated book request checklist";
+        nookEyebrow = "YOUR REQUESTS, IN ONE PLACE"; nookDescription = "Follow each request and see when the library team has an update for you.";
+    }
+    else if (currentAction == "MyBooks")
+    {
+        nookImage = "/images/cozy-my-books.png"; nookAlt = "Illustrated stack of personal books";
+        nookEyebrow = "YOUR READING SHELF"; nookDescription = "Keep an eye on your borrowed books, due dates and reading history.";
+    }
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - CampusLib Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/campuslib.css" asp-append-version="true" />
+</head>
+<body>
+    @* <div class="container-fluid g-0">
+        <div class="row g-0">
+            <aside class="col-lg-3 col-xl-2 dashboard-sidebar p-4 text-white d-flex flex-column justify-content-between">
+                <partial name="_DashboardSidebar" />
+            </aside>
+            <div class="col-lg-9 col-xl-10 min-vh-100 d-flex flex-column">
+                <header class="bg-white border-bottom px-4 py-3 d-flex align-items-center justify-content-between">
+                    <div class="small text-campus-muted">
+                        CampusLib / <span class="fw-semibold text-campus">@ViewData["Title"]</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2"><vc:notification-bell /><a asp-controller="Books" asp-action="Index" class="btn btn-sm btn-outline-campus">Public Catalog</a></div>
+                </header>
+                <main class="p-4 p-lg-5 flex-grow-1">
+                    @if (TempData["StatusMessage"] is string msg)
+                    {
+                        <div class="alert alert-success rounded-4 border-0 shadow-sm mb-4 alert-dismissible fade show" role="alert">@msg<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>
+                    }
+                    @RenderBody()
+                </main>
+            </div>
+        </div>
+    </div> *@
+    
+    <partial name="_MemberNavbar" />
+    <main class="member-main">
+        <div class="container-fluid px-3 px-lg-5 py-4">
+            <section class="member-cozy-welcome mb-4"><div class="member-welcome-copy"><span class="eyebrow">@nookEyebrow</span><h1>Welcome back, @firstName.</h1><p>@nookDescription</p></div><img src="@nookImage" alt="@nookAlt"/></section>
+            @if (TempData["StatusMessage"] is string msg)
+            {
+                <div class="alert alert-success rounded-4 border-0 shadow-sm mb-4 alert-dismissible fade show" role="alert">@msg<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>
+            }
+            @RenderBody()
+        </div>
+    </main>
+    <div id="campusLoader" class="campus-loader" aria-hidden="true">
+        <div class="loader-card"><img src="/images/fluffy-books.png" alt=""/><span class="loader-orbit"></span><h3 id="campusLoaderText">Preparing your library...</h3><p>Please wait while we fetch everything for you.</p><div class="loader-progress"><span></span></div></div>
+    </div>
+    <div id="campusToastStack" class="campus-toast-stack" aria-live="polite" aria-atomic="false"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/10.0.0/signalr.min.js"></script>
+    <script src="~/js/notifications.js" asp-append-version="true"></script>
+    <script src="~/js/campus-interactions.js" asp-append-version="true"></script>
+    <script src="~/js/campus-motion.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

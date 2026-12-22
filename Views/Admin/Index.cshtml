@@ -1,0 +1,85 @@
+@model AdminDashboardViewModel
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Admin Control Centre";
+}
+
+<section class="admin-welcome card-campus p-4 p-lg-5 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <span class="eyebrow"><i class="bi bi-book-heart me-1"></i> CAMPUSLIB ADMINISTRATION</span>
+            <h1 class="font-display fw-bold text-campus mt-2 mb-2">Your library, at a glance.</h1>
+            <p class="text-campus-muted mb-0">Manage access, keep the catalogue healthy and oversee daily circulation.</p>
+        </div>
+        <div class="d-flex flex-column align-items-end gap-2">
+            <div class="admin-book-illustration" aria-hidden="true"><i class="bi bi-book-half"></i><i class="bi bi-heart-fill"></i></div>
+            <a asp-controller="Librarian" asp-action="ManageBooks" class="btn btn-campus btn-sm">Manage catalogue <i class="bi bi-arrow-up-right ms-1"></i></a>
+        </div>
+    </div>
+</section>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3"><div class="metric-card"><span class="metric-icon mint"><i class="bi bi-people"></i></span><span class="metric-label">Registered users</span><strong>@Model.Users.Count</strong></div></div>
+    <div class="col-6 col-xl-3"><div class="metric-card"><span class="metric-icon lilac"><i class="bi bi-journals"></i></span><span class="metric-label">Book titles</span><strong>@ViewBag.TotalBooks</strong></div></div>
+    <div class="col-6 col-xl-3"><div class="metric-card"><span class="metric-icon peach"><i class="bi bi-inboxes"></i></span><span class="metric-label">Pending requests</span><strong>@ViewBag.PendingRequests</strong></div></div>
+    <div class="col-6 col-xl-3"><div class="metric-card"><span class="metric-icon butter"><i class="bi bi-bookmark-check"></i></span><span class="metric-label">Active loans</span><strong>@ViewBag.ActiveLoans</strong></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12">
+        <section class="card-campus p-3 p-lg-4 h-100">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div><span class="eyebrow">ACCESS CONTROL</span><h2 class="h4 font-display fw-bold text-campus mb-0 mt-1">People & permissions</h2></div>
+                <span class="soft-count">@Model.Users.Count accounts</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle fluffy-table mb-0">
+                    <thead><tr><th>Member</th><th>Department</th><th>Role</th><th>Status</th><th class="text-end">Manage</th></tr></thead>
+                    <tbody>
+                    @foreach (var member in Model.Users)
+                    {
+                        <tr>
+                            <td><div class="fw-bold text-campus">@member.FullName</div><small class="text-campus-muted">@member.Email</small></td>
+                            <td><span class="small">@member.Department</span></td>
+                            <td>
+                                <form asp-action="ChangeRole" method="post" class="d-flex gap-1">
+                                    <input type="hidden" name="id" value="@member.Id" />
+                                    <select name="role" class="form-select form-select-sm role-select" aria-label="Role for @member.FullName" onchange="this.form.submit()">
+                                        <option selected="@(member.Role == "Student")" value="Student">Student</option>
+                                        <option selected="@(member.Role == "Librarian")" value="Librarian">Librarian</option>
+                                        <option selected="@(member.Role == "Admin")" value="Admin">Admin</option>
+                                    </select>
+                                </form>
+                            </td>
+                            <td><span class="status-chip @(member.IsActive ? "status-available" : "status-overdue")">@(member.IsActive ? "Active" : "Inactive")</span></td>
+                            <td class="text-end">
+                                <form asp-action="ToggleUser" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@member.Id" />
+                                    <button class="btn btn-sm btn-soft" type="submit" data-loading-text="Updating member access...">@(member.IsActive ? "Deactivate" : "Activate")</button>
+                                </form>
+                                @if (member.Id != User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)
+                                {
+                                    <form asp-action="DeleteUser" method="post" class="d-inline" data-loading-text="Removing this member safely..." onsubmit="return confirm('Permanently delete this account? Accounts with circulation history cannot be deleted; deactivate them instead.');">
+                                        <input type="hidden" name="id" value="@member.Id" />
+                                        <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash3"></i></button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+    <div class="col-12">
+        <section class="card-campus p-4">
+            <span class="eyebrow">COLLECTIONS</span><h2 class="h4 font-display fw-bold text-campus mt-1 mb-3">Book categories</h2>
+            @foreach (var category in Model.Categories)
+            {
+                <div class="category-row"><span class="category-dot"></span><div class="flex-grow-1"><div class="fw-semibold text-campus">@category.Name</div><small class="text-campus-muted">@category.Books.Count titles</small></div><i class="bi bi-chevron-right text-campus-muted"></i></div>
+            }
+            <a asp-controller="Books" asp-action="Index" class="btn btn-campus w-100 mt-3">Explore catalogue <i class="bi bi-arrow-up-right ms-1"></i></a>
+        </section>
+    </div>
+</div>

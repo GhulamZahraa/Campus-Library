@@ -1,0 +1,80 @@
+@model Book
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<section class="py-5">
+    <div class="container" style="max-width: 980px;">
+        <a asp-action="Index" class="small fw-semibold text-campus text-decoration-none d-inline-block mb-4">
+            <i class="bi bi-arrow-left me-1"></i> Back to Catalog
+        </a>
+
+        <div class="card-campus p-4 p-lg-5">
+            <div class="row g-5 align-items-start">
+                <div class="col-md-5">
+                    <div class="book-cover-frame shadow">
+                        @if (!string.IsNullOrEmpty(Model.CoverImagePath))
+                        {
+                            <img src="@Model.CoverImagePath" alt="@Model.Title" />
+                        }
+                        else if (!string.IsNullOrWhiteSpace(Model.ISBN))
+                        {
+                            <img src="https://covers.openlibrary.org/b/isbn/@Uri.EscapeDataString(Model.ISBN)-L.jpg" alt="Cover of @Model.Title" loading="lazy" onerror="this.onerror=null;this.src='/images/books/literature.jpg';" />
+                        }
+                        else
+                        {
+                            <div class="p-4 d-flex flex-column justify-content-between h-100">
+                                <span class="font-mono-num small opacity-75">@Model.ShelfCode</span>
+                                <h3 class="font-display fw-bold">@Model.Title</h3>
+                                <span class="small opacity-75">@Model.Author</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="col-md-7">
+                    <div class="small fw-semibold text-campus-secondary mb-2">
+                        @Model.Category?.Name · <span class="font-mono-num">Shelf @Model.ShelfCode</span>
+                    </div>
+                    <h1 class="font-display fw-bold text-campus mb-2">@Model.Title</h1>
+                    <p class="text-campus-muted mb-4">by @Model.Author</p>
+                    <p class="mb-4">@Model.Description</p>
+
+                    <div class="row py-3 border-top border-bottom mb-4 small">
+                        <div class="col-4">
+                            <div class="text-campus-muted">ISBN</div>
+                            <div class="font-mono-num fw-semibold">@Model.ISBN</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="text-campus-muted">Edition</div>
+                            <div class="font-mono-num fw-semibold">@Model.PublishYear · @Model.Pages p</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="text-campus-muted">Availability</div>
+                            <div class="fw-semibold tabular-nums @(Model.AvailableCopies > 0 ? "text-success" : "text-warning")">
+                                @Model.AvailableCopies of @Model.TotalCopies on shelf
+                            </div>
+                        </div>
+                    </div>
+
+                   @if (User.IsInRole("Student"))
+                    {
+                        <form asp-controller="Student" asp-action="RequestBook" method="post" class="d-grid gap-3">
+                            <input type="hidden" name="bookId" value="@Model.Id" />
+                            <input type="text" name="notes" class="form-control form-control-campus" placeholder="Optional pickup note for librarian..." />
+                            <button type="submit" class="btn btn-campus" data-loading-text="Sending your book request..." disabled="@(Model.AvailableCopies == 0)">
+                                @(Model.AvailableCopies == 0 ? "All Copies Checked Out" : "Request Hold Copy")
+                            </button>
+                        </form>
+                    }
+                    else if (User.Identity?.IsAuthenticated != true)
+                    {
+                        <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-campus">
+                            Sign In to Request Copy
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

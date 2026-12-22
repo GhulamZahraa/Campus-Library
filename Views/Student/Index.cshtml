@@ -1,0 +1,77 @@
+@model StudentDashboardViewModel
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Student Overview";
+    var activeIssues = Model.Issues.Where(i => i.Status != IssueStatus.Returned).ToList();
+    var pendingReqs = Model.Requests.Where(r => r.Status == RequestStatus.Pending).ToList();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <div class="small fw-semibold text-campus-secondary">@Model.User.Department · <span class="font-mono-num">@Model.User.StudentOrStaffId</span></div>
+        <h2 class="font-display fw-bold text-campus mb-0">Welcome back, @Model.User.FullName</h2>
+    </div>
+    <a asp-action="BrowseBooks" class="btn btn-campus">Request New Book</a>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card-campus p-4">
+            <div class="small text-campus-muted">Active Loans</div>
+            <div class="font-display fs-2 fw-bold text-campus tabular-nums">@activeIssues.Count</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-campus p-4">
+            <div class="small text-campus-muted">Pending Requests</div>
+            <div class="font-display fs-2 fw-bold text-campus tabular-nums">@pendingReqs.Count</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-campus p-4">
+            <div class="small text-campus-muted">Returned Volumes</div>
+            <div class="font-display fs-2 fw-bold text-campus tabular-nums">@Model.Issues.Count(i => i.Status == IssueStatus.Returned)</div>
+        </div>
+    </div>
+</div>
+
+<div class="card-campus p-4">
+    <h5 class="font-display fw-bold text-campus mb-3">Currently Checked Out</h5>
+    @if (!activeIssues.Any())
+    {
+        <p class="text-campus-muted mb-0">No active loans. Browse the catalog to place a hold request.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr class="small text-campus-muted">
+                        <th>Book</th>
+                        <th>Shelf</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in activeIssues)
+                    {
+                        <tr>
+                            <td class="fw-semibold text-campus">@item.Book?.Title</td>
+                            <td class="font-mono-num small">@item.Book?.ShelfCode</td>
+                            <td class="font-mono-num small">@item.DueDate.ToString("yyyy-MM-dd")</td>
+                            <td><span class="status-chip status-issued">@item.Status</span></td>
+                            <td class="text-end">
+                                <form asp-action="RenewBook" method="post" class="d-inline">
+                                    <input type="hidden" name="issueId" value="@item.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-campus">Renew 7d</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

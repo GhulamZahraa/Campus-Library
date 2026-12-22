@@ -1,0 +1,90 @@
+@model CatalogViewModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="home-page">
+    <section class="cozy-hero">
+        <div class="hero-orbit hero-orbit-one"></div>
+        <div class="hero-orbit hero-orbit-two"></div>
+        <div class="container cozy-container position-relative">
+            <div class="hero-topline"><span class="tiny-sparkle">✦</span> PUCIT UNIVERSITY LIBRARY <span class="topline-dot"></span> ALLAMA IQBAL CAMPUS</div>
+            <div class="row align-items-center gy-5 hero-main-row">
+                <div class="col-lg-6 hero-copy">
+                    <div class="hero-kicker"><span class="kicker-icon">♡</span> YOUR LITTLE CORNER OF KNOWLEDGE</div>
+                    <h1 class="hero-title">A cozy place<br />to <em>discover</em> books.</h1>
+                    <p class="hero-description">Find your next big idea, revisit a favourite subject, or fall into a completely new story. Your campus library is just a little closer.</p>
+                    <div class="hero-actions">
+                        <a asp-controller="Books" asp-action="Index" class="fluffy-btn fluffy-btn-primary">Explore the collection <i class="bi bi-arrow-up-right"></i></a>
+                        @if (User.Identity?.IsAuthenticated != true)
+                        {
+                            <a asp-area="Identity" asp-page="/Account/Login" class="fluffy-btn fluffy-btn-light">Member sign in <i class="bi bi-heart"></i></a>
+                        }
+                    </div>
+                    <div class="hero-social-proof"><div class="proof-avatars"><span>📚</span><span>✦</span><span>♡</span></div><span>A little library magic, made for curious minds.</span></div>
+                </div>
+                <div class="col-lg-6 hero-art-column">
+                    <div class="hero-art-backdrop"></div>
+                    <div class="art-sticker sticker-star">✦</div>
+                    <div class="art-sticker sticker-heart">♡</div>
+                    <div class="art-sticker sticker-sparkle">✧</div>
+                    <div class="art-caption art-caption-top"><span class="caption-dot"></span> stories & ideas</div>
+                    <img class="fluffy-books-art" src="~/images/cozy-reading-corner.jpg" alt="A cozy illustrated reading corner with forest-green books, an open book and little hearts" />
+                    <div class="art-caption art-caption-bottom">made for book lovers <span>♥</span></div>
+                </div>
+            </div>
+
+            <form asp-controller="Books" asp-action="Index" method="get" class="fluffy-search-wrap" style="border: 1px solid black;">
+                <div class="search-icon-bubble"><i class="bi bi-search"></i></div>
+                <input type="text" name="q" aria-label="Search the library" placeholder="What would you love to read today?" />
+                <span class="search-hint">TITLE · AUTHOR · ISBN</span>
+                <button type="submit" class="fluffy-search-button">Find a book <i class="bi bi-arrow-right"></i></button>
+            </form>
+            <div class="hero-bottom-note">
+                <span>SCROLL A LITTLE</span>
+                <i class="bi bi-arrow-down"></i>
+                <span class="note-line"></span>
+                <span>YOUR NEXT READ IS WAITING</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="welcome-strip">
+        <div class="container cozy-container">
+            <div class="welcome-strip-inner" style="border: 1px solid black;"><span class="welcome-icon">☁</span><p><strong>Take a breath.</strong> Wander through the shelves, find something wonderful, and let curiosity lead the way.</p><span class="welcome-doodle">✿</span></div>
+        </div>
+    </section>
+
+    <vc:featured-books />
+
+    <section class="library-numbers-section">
+        <div class="container cozy-container">
+            <div class="section-heading-row numbers-heading"><div><span class="eyebrow">A LITTLE LIBRARY, LOTS TO EXPLORE</span><h2>Good things live <em>on these shelves.</em></h2></div><span class="heading-doodle">✧</span></div>
+            <div class="library-numbers-grid">
+                <div class="number-card number-card-green" style="border: 1px solid black;"><span class="number-icon">📚</span><span class="number-value">@ViewBag.TotalBookTitles</span><span class="number-label">Book titles to discover</span></div>
+                <div class="number-card number-card-lilac" style="border: 1px solid black ;"><span class="number-icon">♡</span><span class="number-value">@ViewBag.AvailableCopies</span><span class="number-label">Copies ready for you</span></div>
+                <div class="number-card number-card-peach" style="border: 1px solid black;"><span class="number-icon">✿</span><span class="number-value">@ViewBag.DepartmentCount</span><span class="number-label">Academic departments</span></div>
+                <div class="number-card number-card-cream" style="border: 1px solid black;"><span class="number-icon">☼</span><span class="number-value">24/7</span><span class="number-label">Your catalog is always open</span></div>
+            </div>
+        </div>
+    </section>
+
+    @* <section class="departments-section" >
+        <div class="container cozy-container"><vc:department-cards /></div>
+    </section> *@
+
+    <section class="cozy-benefits-section" >
+        <div class="container cozy-container">
+            <div class="section-heading-row">
+                <div>
+                    <span class="eyebrow">A LITTLE MORE THAN A CATALOGUE</span><h2>Made for your <em>curious side.</em></h2><p class="featured-intro">Everything you need for a calmer, easier campus reading journey.</p>
+                </div><img src="~/images/fluffy-books.png" alt="Cozy illustrated stack of books" class="benefit-mini-art" />
+                </div><div class="row g-4">
+            <div class="col-md-4">
+         <article class="benefit-card benefit-mint"><img class="benefit-card-art" src="~/images/cozy-catalogue.png" alt="Cozy catalogue illustration" /><h3>Find your next favourite</h3><p>Explore campus collections by title, author, ISBN or subject, and discover resources for every semester.</p><a asp-controller="Books" asp-action="Index">Explore the shelves <i class="bi bi-arrow-up-right"></i></a>
+         </article></div><div class="col-md-4">
+             <article class="benefit-card benefit-lilac"><img class="benefit-card-art" src="~/images/cozy-request-new.png" alt="Cozy book request illustration" /><h3>Stay in the loop</h3><p>Send book requests and keep track of approvals, returns and important library updates in one place.</p><a asp-area="Identity" asp-page="/Account/Register">Become a member <i class="bi bi-arrow-up-right"></i></a></article></div>
+             <div class="col-md-4"><article class="benefit-card benefit-peach"><img class="benefit-card-art" src="~/images/cozy-my-books.png" alt="Cozy personal bookshelf illustration" /><h3>Your own reading nook</h3><p>A personal space for your borrowed books, request history and a smoother connection with the library team.</p><a asp-area="Identity" asp-page="/Account/Login">Visit your space <i class="bi bi-arrow-up-right"></i></a></article></div></div></div></section>
+
+<section class="closing-note-section"><div class="container cozy-container"><div class="closing-note-card" style="border: 1px solid black;"><span class="closing-sparkle">✦</span><p>There’s always room for <em>one more book.</em></p><a asp-controller="Books" asp-action="Index">Find yours <i class="bi bi-arrow-up-right"></i></a><span class="closing-heart">♡</span></div></div></section>
+</div>

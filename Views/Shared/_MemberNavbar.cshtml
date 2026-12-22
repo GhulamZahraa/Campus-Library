@@ -1,0 +1,173 @@
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    var member = await UserManager.GetUserAsync(User);
+
+    var homeController = User.IsInRole("Admin")
+        ? "Admin"
+        : User.IsInRole("Librarian")
+            ? "Librarian"
+            : "Student";
+
+    var firstName = member?.FullName?.Split(' ').FirstOrDefault() ?? "Reader";
+}
+
+<header class="member-navbar-wrap">
+
+    <nav class="member-navbar">
+
+        <!-- BRAND -->
+        <a class="cozy-brand"
+           asp-controller="Home"
+           asp-action="Index">
+
+            <img src="~/images/campuslib-mark.svg"
+                 alt="CampusLib"
+                 class="campuslib-logo" />
+
+            <span>
+                Campus<span>Lib</span>
+                <small>YOUR CAMPUS BOOK NOOK</small>
+            </span>
+
+        </a>
+
+        <!-- NAVIGATION LINKS -->
+        <div class="member-nav-links">
+
+            <a asp-controller="@homeController"
+               asp-action="Index"
+               class="member-nav-item">
+
+                <span class="nav-icon-chip">
+                    <i class="bi bi-house-heart-fill"></i>
+                </span>
+
+                <span>My home</span>
+            </a>
+
+            <a asp-controller="Books"
+               asp-action="Index"
+               class="member-nav-item">
+
+                <span class="nav-icon-chip">
+                    <i class="bi bi-search-heart"></i>
+                </span>
+
+                <span>Explore</span>
+            </a>
+
+            @if (User.IsInRole("Student"))
+            {
+                <a asp-controller="Student" asp-action="MyBooks"
+                   class="member-nav-item">
+
+                    <span class="nav-icon-chip">
+                        <i class="bi bi-book-half"></i>
+                    </span>
+
+                    <span>My books</span>
+                </a>
+
+                <a asp-controller="Student" asp-action="MyRequests"
+                   class="member-nav-item">
+
+                    <span class="nav-icon-chip">
+                        <i class="bi bi-bookmark-heart-fill"></i>
+                    </span>
+
+                    <span>My requests</span>
+                </a>
+            }
+
+            @if (User.IsInRole("Librarian") || User.IsInRole("Admin"))
+            {
+                <a asp-controller="Librarian" asp-action="ManageBooks"
+                   class="member-nav-item">
+
+                    <span class="nav-icon-chip">
+                        <i class="bi bi-collection-fill"></i>
+                    </span>
+
+                    <span>Catalogue</span>
+                </a>
+
+                <a asp-controller="Librarian" asp-action="IssueRequests"
+                   class="member-nav-item">
+
+                    <span class="nav-icon-chip">
+                        <i class="bi bi-inboxes-fill"></i>
+                    </span>
+
+                    <span>Requests</span>
+                </a>
+
+                <a asp-controller="Librarian" asp-action="ManageIssues"
+                   class="member-nav-item">
+
+                    <span class="nav-icon-chip">
+                        <i class="bi bi-journal-check"></i>
+                    </span>
+
+                    <span>Loans</span>
+                </a>
+            }
+
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-controller="Admin" asp-action="Index"
+                   class="member-nav-item">
+
+                    <span class="nav-icon-chip">
+                        <i class="bi bi-people-fill"></i>
+                    </span>
+
+                    <span>People &amp; settings</span>
+                </a>
+            }
+
+        </div>
+
+        <!-- USER ACCOUNT AREA -->
+        <div class="member-nav-right">
+
+            <vc:notification-bell />
+
+            <div class="nav-account-stack">
+
+                <!-- USER PROFILE -->
+                <div class="nav-user-profile">
+
+                    <span class="nav-user-avatar">
+                        <i class="bi bi-person-fill"></i>
+                    </span>
+
+                    <span class="nav-user-greeting">
+                        <small>Welcome back</small>
+                        <strong>@firstName</strong>
+                    </span>
+
+                </div>
+
+                <!-- LOGOUT -->
+                <form asp-area="Identity"
+                      asp-page="/Account/Logout"
+                      asp-route-returnUrl="/"
+                      method="post"
+                      class="nav-logout-form">
+
+                    <button class="nav-signout-btn" type="submit">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span>Sign out</span>
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+</header>

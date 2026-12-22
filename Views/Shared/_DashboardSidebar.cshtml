@@ -1,0 +1,79 @@
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
+@{
+    var currentUser = await UserManager.GetUserAsync(User);
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+<div>
+    <a asp-controller="Home" asp-action="Index" class="d-inline-flex align-items-center gap-2 text-white text-decoration-none mb-4">
+        <span class="brand-mark bg-success"><i class="bi bi-book-half fs-6"></i></span>
+        <span class="font-display fs-4 fw-bold">CampusLib</span>
+    </a>
+
+    <div class="rounded-4 p-3 mb-4" style="background: rgba(255,255,255,0.1);">
+        <div class="small text-white-50">Signed in as</div>
+        <div class="fw-semibold text-truncate">@(currentUser?.FullName ?? User.Identity?.Name)</div>
+        <div class="small text-white-50 text-truncate">@currentUser?.Department</div>
+    </div>
+
+    <nav class="nav flex-column gap-1">
+        @if (User.IsInRole("Admin"))
+        {
+            <a class="nav-link @(currentController == "Admin" ? "active" : "")" asp-controller="Admin" asp-action="Index">
+                <i class="bi bi-shield-check me-2"></i> Admin Control Centre
+            </a>
+            <a class="nav-link @(currentController == "Librarian" && currentAction == "ManageBooks" ? "active" : "")" asp-controller="Librarian" asp-action="ManageBooks">
+                <i class="bi bi-journal-bookmark me-2"></i> Manage Catalogue
+            </a>
+            <a class="nav-link @(currentController == "Librarian" && currentAction == "IssueRequests" ? "active" : "")" asp-controller="Librarian" asp-action="IssueRequests">
+                <i class="bi bi-inboxes me-2"></i> All Requests
+            </a>
+            <a class="nav-link @(currentController == "Librarian" && currentAction == "ManageIssues" ? "active" : "")" asp-controller="Librarian" asp-action="ManageIssues">
+                <i class="bi bi-arrow-left-right me-2"></i> All Loans
+            </a>
+        }
+        @if (User.IsInRole("Librarian"))
+        {
+            <a class="nav-link @(currentController == "Librarian" && currentAction == "Index" ? "active" : "")" asp-controller="Librarian" asp-action="Index">
+                <i class="bi bi-speedometer2 me-2"></i> Circulation
+            </a>
+            <a class="nav-link @(currentController == "Librarian" && currentAction == "ManageBooks" ? "active" : "")" asp-controller="Librarian" asp-action="ManageBooks">
+                <i class="bi bi-journal-bookmark me-2"></i> Manage Books
+            </a>
+            <a class="nav-link @(currentController == "Librarian" && currentAction == "IssueRequests" ? "active" : "")" asp-controller="Librarian" asp-action="IssueRequests">
+                <i class="bi bi-inboxes me-2"></i> Issue Requests
+            </a>
+            <a class="nav-link @(currentController == "Librarian" && currentAction == "ManageIssues" ? "active" : "")" asp-controller="Librarian" asp-action="ManageIssues">
+                <i class="bi bi-arrow-left-right me-2"></i> Manage Issues
+            </a>
+        }
+        @if (User.IsInRole("Student"))
+        {
+            <a class="nav-link @(currentController == "Student" && currentAction == "Index" ? "active" : "")" asp-controller="Student" asp-action="Index">
+                <i class="bi bi-grid me-2"></i> Overview
+            </a>
+            <a class="nav-link @(currentController == "Student" && currentAction == "BrowseBooks" ? "active" : "")" asp-controller="Student" asp-action="BrowseBooks">
+                <i class="bi bi-search me-2"></i> Browse Books
+            </a>
+            <a class="nav-link @(currentController == "Student" && currentAction == "MyBooks" ? "active" : "")" asp-controller="Student" asp-action="MyBooks">
+                <i class="bi bi-book me-2"></i> My Issued Books
+            </a>
+            <a class="nav-link @(currentController == "Student" && currentAction == "MyRequests" ? "active" : "")" asp-controller="Student" asp-action="MyRequests">
+                <i class="bi bi-clock-history me-2"></i> My Requests
+            </a>
+        }
+    </nav>
+</div>
+
+<div class="pt-4 border-top border-white border-opacity-25 d-grid gap-2">
+    <a asp-controller="Home" asp-action="Index" class="btn btn-sm text-start text-white-50">
+        <i class="bi bi-arrow-left me-2"></i> Library Home
+    </a>
+    <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="/" method="post">
+        <button type="submit" class="btn btn-sm text-start text-white w-100">
+            <i class="bi bi-box-arrow-right me-2"></i> Sign Out
+        </button>
+    </form>
+</div>

@@ -1,0 +1,62 @@
+@page
+@model CampusLib.Areas.Identity.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Sign In";
+}
+
+<div class="auth-shell row g-0">
+    <div class="col-lg-5 auth-aside p-5 d-flex flex-column justify-content-between">
+        <div>
+            <div class="small fw-semibold mb-3 opacity-75">CampusLib Identity Access</div>
+            <h1 class="font-display fw-bold display-6 mb-3">Welcome back to CampusLib.</h1>
+            <p class="small opacity-75">
+                Sign in with your university email to reserve textbooks, track 14-day returns, or manage shelves.
+            </p>
+        </div>
+
+        <div class="d-flex justify-content-center gap-3 pt-4">
+            <div class="floating-book-card animate-float-slow" style="width: 118px; --float-rotate: -5deg;">
+                <div class="book-cover-frame"><img src="~/images/books/algorithms.jpg" alt="Networks in Computation" /></div>
+            </div>
+            <div class="floating-book-card animate-float-slow" style="width: 118px; --float-rotate: 4deg;">
+                <div class="book-cover-frame"><img src="~/images/books/architecture.jpg" alt="Arch & Form" /></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7 p-4 p-lg-5 d-flex flex-column justify-content-center">
+        <h2 class="font-display fw-bold text-campus mb-1">Member Sign In</h2>
+        <p class="small text-campus-muted mb-4">Use your university email ending in <span class="font-mono-num">@@pucit.edu.pk</span>.</p>
+
+        <form method="post" class="d-grid gap-3">
+            <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+
+            <div>
+                <label asp-for="Input.Email" class="form-label small fw-semibold">University Email</label>
+                <input asp-for="Input.Email" class="form-control form-control-campus" placeholder="rollnumber@pucit.edu.pk" />
+                <span asp-validation-for="Input.Email" class="text-danger small"></span>
+            </div>
+
+            <div>
+                <label asp-for="Input.Password" class="form-label small fw-semibold">Password </label>
+                <input asp-for="Input.Password" class="form-control form-control-campus" />
+                <span asp-validation-for="Input.Password" class="text-danger small"></span>
+            </div>
+
+            <div class="form-check">
+                <input asp-for="Input.RememberMe" class="form-check-input" />
+                <label asp-for="Input.RememberMe" class="form-check-label small">Remember me</label>
+            </div>
+
+            <button type="submit" class="btn btn-campus mt-2">Login to CampusLib</button>
+        </form>
+
+        <p class="small text-campus-muted mt-4 mb-0">
+            New student? <a asp-page="./Register" class="fw-semibold text-campus">Sign Up</a>
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

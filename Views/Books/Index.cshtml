@@ -1,0 +1,46 @@
+@model CatalogViewModel
+@{
+    ViewData["Title"] = "Book Catalog";
+}
+
+<section class="pb-2">
+    <div class="container cozy-container">
+        <div class="catalog-page-heading catalog-cozy-heading mb-4">
+            <div><span class="eyebrow">A WHOLE WORLD ON YOUR SHELVES</span><h1 class="font-display fw-bold text-campus mt-2">Find a book to <em>fall into.</em></h1><p class="featured-intro">Search the campus collection by title, author, ISBN or shelf code.</p></div>
+            <img src="~/images/cozy-catalogue.png" alt="Cozy illustrated library catalogue cabinet" />
+        </div>
+
+        <div class="card-campus catalog-search-panel p-4 mb-5">
+            <div class="row g-3 align-items-center">
+                <div class="col-md-6">
+                    <input id="liveSearchInput" type="text" value="@Model.SearchQuery"
+                           class="form-control form-control-campus" style="border: 1px solid black;"
+                           placeholder="Search title, author, ISBN, or shelf code..." />
+                </div>
+                <div class="col-md-4">
+                    <select id="categoryFilter" class="form-select form-select-campus" style="border: 1px solid black;">
+                        <option value="">All Departments</option>
+                        @foreach (var cat in Model.Categories)
+                        {
+                            <option value="@cat.Id" selected="@(Model.SelectedCategoryId == cat.Id)">@cat.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-check form-switch" >
+                        <input id="availableOnlyCheck" class="form-check-input" type="checkbox" style="border: 1px solid black;" checked="@Model.AvailableOnly" />
+                        <label class="form-check-label small fw-semibold" for="availableOnlyCheck">Available only</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="catalogGridContainer">
+            <partial name="_BookGridPartial" model="Model.Books" />
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/catalog.js" asp-append-version="true"></script>
+}

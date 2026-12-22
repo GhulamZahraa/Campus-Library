@@ -1,0 +1,22 @@
+@model List<CampusLib.Models.Department>
+<section class="py-5">
+    <div class="container" style="max-width:1220px">
+        <div class="mb-4">
+            <p class="small fw-semibold text-campus-secondary mb-1">Academic community</p>
+            <h2 class="font-display fw-bold text-campus mb-1">Explore by department</h2>
+            <p class="text-campus-muted mb-0">Browse academic resources curated for each programme.</p>
+        </div>
+        <div class="row g-3">
+        @foreach (var department in Model)
+        {
+            <div class="col-md-6 col-xl-3">
+                <article class="card-campus card-campus-hover h-100 p-4">
+                    <span class="badge rounded-pill text-bg-light align-self-start mb-3">@department.Code</span>
+                    <h3 class="font-display fs-5 fw-bold text-campus">@department.Name</h3>
+                    <p class="small text-campus-muted mb-0">@department.Description</p>
+                </article>
+            </div>
+        }
+        </div>
+    </div>
+</section>

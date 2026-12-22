@@ -1,0 +1,25 @@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+<header class="site-header">
+    <nav class="cozy-navbar">
+        <a class="cozy-brand" asp-controller="Home" asp-action="Index"><img src="/images/campuslib-mark.svg" alt="" class="campuslib-logo"/><span>Campus<span>Lib</span><small>YOUR CAMPUS BOOK NOOK</small></span></a>
+        <div class="cozy-nav-links">
+            <a asp-controller="Home" asp-action="Index"><i class="bi bi-house-heart-fill"></i><span>Home</span></a>
+            <a asp-controller="Books" asp-action="Index"><i class="bi bi-search-heart"></i><span>Explore books</span></a>
+            <a href="#library-footer"><i class="bi bi-flower1"></i><span>About</span></a>
+        </div>
+        <div class="cozy-nav-actions">
+            @if (SignInManager.IsSignedIn(User))
+            {
+                var dashController = User.IsInRole("Admin") ? "Admin" : (User.IsInRole("Librarian") ? "Librarian" : "Student");
+                <vc:notification-bell />
+                <a asp-controller="@dashController" asp-action="Index" class="nav-dashboard-button">My space <i class="bi bi-arrow-up-right"></i></a>
+            }
+            else
+            {
+                <a asp-area="Identity" asp-page="/Account/Login" class="nav-login-link">Sign in</a>
+                <a asp-area="Identity" asp-page="/Account/Register" class="nav-join-button">Join the nook <i class="bi bi-heart-fill"></i></a>
+            }
+        </div>
+    </nav>
+</header>

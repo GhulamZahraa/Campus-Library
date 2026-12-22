@@ -1,0 +1,54 @@
+@model LibrarianDashboardViewModel
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Circulation Overview";
+}
+
+<h2 class="font-display fw-bold text-campus mb-4">Circulation Overview</h2>
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card-campus p-4">
+            <div class="small text-campus-muted">Catalog Copies</div>
+            <div class="font-display fs-2 fw-bold text-campus tabular-nums">@Model.TotalCatalogCopies</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-campus p-4">
+            <div class="small text-campus-muted">Pending Hold Requests</div>
+            <div class="font-display fs-2 fw-bold text-campus tabular-nums">@Model.PendingRequestsCount</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-campus p-4">
+            <div class="small text-campus-muted">Active Loans</div>
+            <div class="font-display fs-2 fw-bold text-campus tabular-nums">@Model.ActiveIssuesCount</div>
+        </div>
+    </div>
+</div>
+
+<div class="card-campus p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="font-display fw-bold text-campus mb-0">Pending Hold Queue</h5>
+        <a asp-action="IssueRequests" class="small fw-semibold text-campus text-decoration-none">Open full queue</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <tbody>
+                @foreach (var req in Model.Requests.Where(r => r.Status == RequestStatus.Pending))
+                {
+                    <tr>
+                        <td class="fw-semibold text-campus">@req.Book?.Title</td>
+                        <td>@req.User?.FullName</td>
+                        <td class="font-mono-num small text-campus-muted">@req.RequestedAt.ToString("yyyy-MM-dd")</td>
+                        <td class="text-end">
+                            <form asp-action="ApproveRequest" method="post" class="d-inline">
+                                <input type="hidden" name="requestId" value="@req.Id" />
+                                <button type="submit" class="btn btn-sm btn-campus">Approve & Issue</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

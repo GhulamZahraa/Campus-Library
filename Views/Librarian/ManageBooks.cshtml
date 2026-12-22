@@ -1,0 +1,96 @@
+@model List<Book>
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Manage Books";
+    var categories = ViewBag.Categories as List<Category> ?? new List<Category>();
+}
+
+<h2 class="font-display fw-bold text-campus mb-4">Manage Books</h2>
+
+<div class="card-campus p-4 mb-4">
+    <h5 class="font-display fw-semibold text-campus mb-3">
+        Add New Category
+    </h5>
+
+    <form asp-action="AddCategory" method="post">
+        <div class="row g-3">
+            <div class="col-md-5">
+                <input name="name"
+                       class="form-control form-control-campus"
+                       placeholder="Category Name"
+                       maxlength="80"
+                       required />
+            </div>
+
+            <div class="col-md-5">
+                <input name="description"
+                       class="form-control form-control-campus"
+                       placeholder="Category Description"
+                       maxlength="240" />
+            </div>
+
+            <div class="col-md-2">
+                <button type="submit"
+                        class="btn btn-outline-campus w-100">
+                    Add 
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<form asp-action="AddBook" method="post" class="card-campus p-4 mb-4">
+    <h5 class="font-display fw-semibold text-campus mb-3">Catalog New Volume</h5>
+    <div class="row g-3">
+        <div class="col-md-4"><input name="Title" class="form-control form-control-campus" placeholder="Book Title" required /></div>
+        <div class="col-md-4"><input name="Author" class="form-control form-control-campus" placeholder="Author" required /></div>
+        <div class="col-md-4"><input name="ISBN" class="form-control form-control-campus font-mono-num" placeholder="ISBN" required /></div>
+        <div class="col-md-4">
+            <select name="CategoryId" class="form-select form-select-campus">
+                @foreach (var cat in categories)
+                {
+                    <option value="@cat.Id">@cat.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3"><input name="ShelfCode" class="form-control form-control-campus font-mono-num" placeholder="Shelf (e.g. CS-240)" required /></div>
+        <div class="col-md-2"><input name="TotalCopies" type="number" min="1" value="4" class="form-control form-control-campus font-mono-num" /></div>
+        <div class="col-md-3"><button type="submit" class="btn btn-campus w-100">Add Book</button></div>
+    </div>
+</form>
+
+<div class="card-campus p-4">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr class="small text-campus-muted">
+                    <th>Title</th>
+                    <th>Department</th>
+                    <th>Shelf</th>
+                    <th>Stock</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var b in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-semibold text-campus">@b.Title</div>
+                            <div class="small text-campus-muted">@b.Author</div>
+                        </td>
+                        <td class="small">@b.Category?.Name</td>
+                        <td class="font-mono-num small">@b.ShelfCode</td>
+                        <td class="font-mono-num small fw-semibold">@b.AvailableCopies / @b.TotalCopies</td>
+                        <td class="text-end">
+                            <form asp-action="DeleteBook" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@b.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

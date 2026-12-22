@@ -1,0 +1,64 @@
+@page
+@model CampusLib.Areas.Identity.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Register Student";
+}
+<div class="auth-shell row g-0">
+    <div class="col-lg-5 auth-aside p-5 d-flex flex-column justify-content-between">
+        <div>
+            <div class="small fw-semibold mb-3 opacity-75">CampusLib Identity Access</div>
+            <h1 class="font-display fw-bold display-6 mb-3">Your academic library, one account away.</h1>
+            <p class="small opacity-75">Register with your university email and academic details to browse and request textbooks.</p>
+        </div>
+        <div class="pt-4 small opacity-75">Student access · PUCIT email required · No email verification in this milestone</div>
+    </div>
+    <div class="col-lg-7 p-4 p-lg-5">
+        <h2 class="font-display fw-bold text-campus mb-1">Student Sign Up</h2>
+        <p class="small text-campus-muted mb-4">Use your official university email and roll number.</p>
+            <form method="post" class="row g-3">
+    @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+            <div class="col-12">
+                <label asp-for="Input.FullName" class="form-label small fw-semibold"></label>
+                <input asp-for="Input.FullName" class="form-control form-control-campus" placeholder="Your full name" />
+                <span asp-validation-for="Input.FullName" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Input.StudentOrStaffId" class="form-label small fw-semibold"></label>
+                <input asp-for="Input.StudentOrStaffId" class="form-control form-control-campus text-uppercase" placeholder="BSEF24M001" />
+                <span asp-validation-for="Input.StudentOrStaffId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Input.Department" class="form-label small fw-semibold"></label>
+                <select asp-for="Input.Department" class="form-select form-control-campus">
+                    <option value="">Select department</option>
+                    @foreach (var department in CampusLib.Areas.Identity.Pages.Account.RegisterModel.Departments)
+                    {
+                        <option value="@department">@department</option>
+                    }
+                </select>
+                <span asp-validation-for="Input.Department" class="text-danger small"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Input.Email" class="form-label small fw-semibold"></label>
+                <input asp-for="Input.Email" class="form-control form-control-campus" placeholder="yourname@pucit.edu.pk" />
+                <span asp-validation-for="Input.Email" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Input.Password" class="form-label small fw-semibold"></label>
+                <input asp-for="Input.Password" class="form-control form-control-campus" placeholder="mix of 8>=100 non-alphanumeric character, lowercase, uppercase" />
+                <span asp-validation-for="Input.Password" class="text-danger small"></span>
+            </div>`
+            <div class="col-md-6">
+                <label asp-for="Input.ConfirmPassword" class="form-label small fw-semibold"></label>
+                <input asp-for="Input.ConfirmPassword" class="form-control form-control-campus" />
+                <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
+            </div>
+            <div class="col-12 mt-3">
+                <button type="submit" class="btn btn-campus w-100">Create Student Account</button>
+            </div>
+        </form>
+        <p class="small text-campus-muted mt-4 mb-0">Already registered? <a asp-page="./Login" class="fw-semibold text-campus">Login instead</a></p>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

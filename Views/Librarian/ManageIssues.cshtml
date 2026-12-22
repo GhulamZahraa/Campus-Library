@@ -1,0 +1,47 @@
+@model List<BookIssue>
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Manage Issues";
+}
+
+<h2 class="font-display fw-bold text-campus mb-4">Circulation Ledger</h2>
+
+<div class="card-campus p-4">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr class="small text-campus-muted">
+                    <th>Borrower</th>
+                    <th>Book</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var iss in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold text-campus">@iss.User?.FullName</td>
+                        <td>@iss.Book?.Title</td>
+                        <td class="font-mono-num small">@iss.DueDate.ToString("yyyy-MM-dd")</td>
+                        <td>
+                            <span class="status-chip @(iss.Status == IssueStatus.Returned ? "status-returned" : iss.Status == IssueStatus.Overdue ? "status-overdue" : "status-issued")">
+                                @iss.Status
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            @if (iss.Status != IssueStatus.Returned)
+                            {
+                                <form asp-action="ReturnBook" method="post" class="d-inline">
+                                    <input type="hidden" name="issueId" value="@iss.Id" />
+                                    <button type="submit" class="btn btn-sm btn-campus">Mark Returned</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,10 @@
+@model List<CampusLib.Models.Book>
+<section class="featured-books-section py-5">
+    <div class="container cozy-container">
+        <div class="section-heading-row">
+            <div><span class="eyebrow">A FEW GOOD PLACES TO START</span><h2>Little shelf of <em>favourites.</em></h2><p class="featured-intro">A hand-picked corner of the catalog, ready for your next study session.</p></div>
+            <a asp-controller="Books" asp-action="Index" class="section-text-link">Wander through all books <i class="bi bi-arrow-up-right"></i></a>
+        </div>
+        <partial name="_BookGridPartial" model="Model" />
+    </div>
+</section>
