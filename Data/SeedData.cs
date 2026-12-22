@@ -12,6 +12,7 @@ public static class SeedData
         var context = services.GetRequiredService<ApplicationDbContext>();
         var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
         var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
+        var environment = services.GetRequiredService<IHostEnvironment>();
 
         foreach (var role in new[] { "Student", "Librarian", "Admin" })
         {
@@ -24,7 +25,6 @@ public static class SeedData
             }
         }
 
-        // Role claims make permissions centrally manageable and are added to users at sign-in.
         await EnsureRoleClaimAsync(roleManager, "Librarian", "permission", "catalog.manage");
         await EnsureRoleClaimAsync(roleManager, "Admin", "permission", "catalog.manage");
         await EnsureRoleClaimAsync(roleManager, "Admin", "permission", "system.manage");
@@ -73,27 +73,31 @@ public static class SeedData
         }
         await context.SaveChangesAsync();
 
-        await EnsureUserAsync(userManager, new ApplicationUser
+        // Fixed demo credentials are only provisioned in Development, never in Azure Production.
+        if (environment.IsDevelopment())
         {
-            UserName = "librarian@pucit.edu.pk",
-            Email = "librarian@pucit.edu.pk",
-            FullName = "CampusLib Librarian",
-            Department = "Library",
-            StudentOrStaffId = "LIB-STAFF-09",
-            SemesterOrTitle = "Librarian",
-            EmailConfirmed = true
-        }, "Campus@2026", "Librarian");
+            await EnsureUserAsync(userManager, new ApplicationUser
+            {
+                UserName = "librarian@pucit.edu.pk",
+                Email = "librarian@pucit.edu.pk",
+                FullName = "CampusLib Librarian",
+                Department = "Library",
+                StudentOrStaffId = "LIB-STAFF-09",
+                SemesterOrTitle = "Librarian",
+                EmailConfirmed = true
+            }, "Campus@2026", "Librarian");
 
-        await EnsureUserAsync(userManager, new ApplicationUser
-        {
-            UserName = "student@pucit.edu.pk",
-            Email = "student@pucit.edu.pk",
-            FullName = "Demo Student",
-            Department = "BSSE",
-            StudentOrStaffId = "BSEF24M001",
-            SemesterOrTitle = "Undergraduate",
-            EmailConfirmed = true
-        }, "Campus@2026", "Student");
+            await EnsureUserAsync(userManager, new ApplicationUser
+            {
+                UserName = "student@pucit.edu.pk",
+                Email = "student@pucit.edu.pk",
+                FullName = "Demo Student",
+                Department = "BSSE",
+                StudentOrStaffId = "BSEF24M001",
+                SemesterOrTitle = "Undergraduate",
+                EmailConfirmed = true
+            }, "Campus@2026", "Student");
+        }
 
         var categoryNames = new[]
         {
@@ -134,8 +138,6 @@ public static class SeedData
         }
         await context.SaveChangesAsync();
 
-        // Remove the old fictional starter titles from the previous prototype only when
-        // no request or issue references them. User-added catalogue records are untouched.
         var obsoletePrototypeTitles = new[]
         {
             "Networks in Computation",
@@ -155,8 +157,6 @@ public static class SeedData
                 context.Books.Remove(obsolete);
         }
         await context.SaveChangesAsync();
-
-        // No fake circulation records are inserted; demo accounts can be used to test the real workflow.
     }
 
     private static async Task EnsureRoleClaimAsync(
