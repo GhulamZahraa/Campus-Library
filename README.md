@@ -47,11 +47,9 @@ Use a strong, unique password. No administrator password is committed to the rep
 
 Run `dotnet test CampusLib.Tests/CampusLib.Tests.csproj`. The tests use EF Core InMemory and do not touch the real database.
 
-## Demo credentials (local development only)
-- Librarian: librarian@pucit.edu.pk / Campus@2026
-- Student: student@pucit.edu.pk / Campus@2026
+## Demo accounts
 
-Do not use these accounts or passwords in production.
+Fixed demo accounts are provisioned only when the application runs in the Development environment. They are not created in Production. Do not reuse development demo passwords for any real account.
 
 
 ## Cozy UI additions
